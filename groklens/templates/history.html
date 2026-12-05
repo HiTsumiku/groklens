@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Report History — GrokLens{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="section-head">
+    <h1 data-i18n="history_title">Report History ({{ total }})</h1>
+    <a href="/" class="btn-secondary" data-i18n="back_home">← New Analysis</a>
+  </div>
+
+  {% if reports %}
+  <div class="report-list history-list">
+    {% for item in reports %}
+    <a class="report-row" href="/r/{{ item.id }}">
+      <span class="report-row-id">№ {{ item.id }}<br />{{ item.created_at }}</span>
+      <span class="report-row-main">
+        <span class="report-row-author">@{{ item.author_handle }}</span>
+        <p class="report-row-tldr">{{ item.tldr }}</p>
+        <span class="muted small">{{ item.source_url }}</span>
+      </span>
+      <span class="report-row-side">
+        <span class="badge badge-{{ item.sentiment_label }}">{{ item.sentiment_label }}</span>
+        <span class="badge badge-mode">{{ item.analysis_mode }}</span>
+        <span>{{ item.post_count }} post(s)</span>
+      </span>
+    </a>
+    {% endfor %}
+  </div>
+
+  <div class="pagination">
+    {% if has_prev %}
+    <a class="btn-secondary" href="/history?page={{ page - 1 }}" data-i18n="prev_page">← Previous</a>
+    {% endif %}
+    <span class="muted">Page {{ page }}</span>
+    {% if has_next %}
+    <a class="btn-secondary" href="/history?page={{ page + 1 }}" data-i18n="next_page">Next →</a>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p data-i18n="empty_history">No intelligence reports stored yet.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
