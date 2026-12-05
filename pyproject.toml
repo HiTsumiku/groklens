@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "groklens"
+version = "0.1.0"
+description = "Turn any X (Twitter) post or thread into a structured intelligence report powered by Grok."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.30.0",
+    "httpx>=0.27.0",
+    "jinja2>=3.1.0",
+    "pydantic>=2.9.0",
+]
+
+[project.scripts]
+groklens = "groklens.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["groklens*"]
+
+[tool.setuptools.package-data]
+groklens = ["templates/*.html", "static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
