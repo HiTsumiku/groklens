@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360">
+  <rect width="1200" height="360" fill="#f5f0e6"/>
+  <rect x="24" y="24" width="1152" height="312" fill="none" stroke="#1a1611" stroke-width="2"/>
+  <rect x="32" y="32" width="1136" height="296" fill="none" stroke="#1a1611" stroke-width="1"/>
+  <g transform="translate(96,96) scale(2.625)">
+    <rect width="64" height="64" fill="#1a1611"/>
+    <circle cx="26" cy="26" r="12" fill="none" stroke="#f5f0e6" stroke-width="6"/>
+    <line x1="35" y1="35" x2="49" y2="49" stroke="#f5f0e6" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="26" cy="26" r="4" fill="#bc3f12"/>
+  </g>
+  <text x="312" y="185" font-family="Georgia, 'Times New Roman', serif" font-size="96" font-weight="bold" fill="#1a1611">Grok<tspan font-style="italic" fill="#bc3f12">Lens</tspan></text>
+  <text x="316" y="238" font-family="'Courier New', monospace" font-size="25" letter-spacing="6" fill="#4c463c">TURN ANY X POST INTO AN</text>
+  <text x="316" y="272" font-family="'Courier New', monospace" font-size="25" letter-spacing="6" fill="#4c463c">INTELLIGENCE REPORT</text>
+  <line x1="96" y1="300" x2="1104" y2="300" stroke="#d9d0ba" stroke-width="1"/>
+  <text x="96" y="322" font-family="'Courier New', monospace" font-size="16" letter-spacing="3" fill="#8a8172">OPEN SOURCE · MIT LICENSE</text>
+  <text x="1104" y="322" text-anchor="end" font-family="'Courier New', monospace" font-size="16" letter-spacing="3" fill="#bc3f12">POWERED BY GROK</text>
+</svg>
