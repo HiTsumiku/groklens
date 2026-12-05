@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GrokLens — Turn any X post into an intelligence report</title>
+<meta name="description" content="GrokLens is an open-source tool that rebuilds X conversations from public endpoints and turns them into structured intelligence reports, powered by the Grok API. Live demo at lens.euno.cn." />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500;1,6..72,600&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --paper:#f5f0e6; --raised:#fdfaf3; --dim:#ece5d3; --ink:#1a1611; --soft:#4c463c;
+    --faint:#8a8172; --rule:#d9d0ba; --accent:#bc3f12; --accent-ink:#93300d; --pos:#2e6b34;
+    --serif:"Newsreader","Noto Serif SC","Songti SC",Georgia,serif;
+    --sans:"Archivo","Noto Sans SC","PingFang SC",sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+  ::selection{background:var(--accent);color:var(--raised)}
+  a{color:var(--accent-ink);text-decoration:none}
+  a:hover{text-decoration:underline;text-underline-offset:3px}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 1.5rem}
+  .topbar{border-bottom:1px solid var(--ink);font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+  .topbar .wrap{display:flex;justify-content:space-between;padding-top:.45rem;padding-bottom:.45rem}
+  .topbar .r{color:var(--accent-ink)}
+  header.mast{border-bottom:3px double var(--ink)}
+  header.mast .wrap{display:flex;align-items:center;justify-content:space-between;padding-top:1rem;padding-bottom:1rem;gap:1rem;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:.8rem;color:var(--ink)}
+  .brand:hover{text-decoration:none}
+  .brand-name{font-family:var(--serif);font-size:1.55rem;font-weight:600;line-height:1.1}
+  .brand-name em{font-style:italic;color:var(--accent)}
+  .brand-tag{display:block;font-family:var(--mono);font-size:.64rem;letter-spacing:.22em;text-transform:uppercase;color:var(--faint)}
+  nav.links{display:flex;gap:1.5rem;font-family:var(--mono);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase}
+  nav.links a{color:var(--soft)}
+  nav.links a:hover{color:var(--ink);text-decoration:none}
+  main{padding:2.6rem 0 4rem}
+  .fileline{display:flex;justify-content:space-between;gap:1rem;font-family:var(--mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);border-top:1px solid var(--ink);border-bottom:1px solid var(--rule);padding:.5rem 0;margin-bottom:2rem}
+  h1{font-family:var(--serif);font-weight:500;font-size:clamp(2.3rem,5.2vw,3.8rem);line-height:1.06;letter-spacing:-.015em;margin:0 0 1.1rem;max-width:21ch}
+  h1 em{font-style:italic;color:var(--accent)}
+  .sub{color:var(--soft);font-size:1.05rem;max-width:62ch;margin:0 0 2rem}
+  .cta-row{display:flex;gap:.9rem;flex-wrap:wrap;margin-bottom:3.2rem}
+  .btn{display:inline-block;font-family:var(--mono);font-size:.84rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:.85rem 1.5rem;border:1px solid var(--ink);transition:background-color .16s ease,color .16s ease}
+  .btn:hover{text-decoration:none}
+  .btn-primary{background:var(--accent);border-color:var(--accent-ink);color:var(--raised)}
+  .btn-primary:hover{background:var(--accent-ink)}
+  .btn-ghost{color:var(--ink);background:transparent}
+  .btn-ghost:hover{background:var(--ink);color:var(--paper)}
+  .note{font-family:var(--mono);font-size:.76rem;color:var(--faint);margin-top:-2.2rem;margin-bottom:3rem}
+  h2.sec{font-family:var(--serif);font-size:1.5rem;font-weight:600;margin:0 0 .4rem;padding-bottom:.5rem;border-bottom:2px solid var(--ink)}
+  section{margin-bottom:3rem}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-bottom:1px solid var(--rule)}
+  .step{padding:1.2rem 1.2rem 1.3rem 0;border-top:1px solid var(--rule)}
+  .step + .step{border-left:1px solid var(--rule);padding-left:1.2rem}
+  .step .no{font-family:var(--mono);font-size:.72rem;color:var(--accent);letter-spacing:.14em}
+  .step h3{font-family:var(--serif);font-size:1.15rem;margin:.45rem 0 .4rem;font-weight:600}
+  .step p{margin:0;color:var(--soft);font-size:.94rem}
+  .anatomy{list-style:none;margin:0;padding:0;counter-reset:item}
+  .anatomy li{position:relative;padding:.6rem 0 .6rem 2.4rem;border-top:1px dotted var(--rule)}
+  .anatomy li:first-child{border-top:none}
+  .anatomy li::before{counter-increment:item;content:counter(item,decimal-leading-zero);position:absolute;left:0;top:.78rem;font-family:var(--mono);font-size:.72rem;color:var(--accent)}
+  .anatomy b{font-weight:600}
+  .anatomy span{color:var(--soft)}
+  .specs{display:grid;grid-template-columns:repeat(2,1fr);gap:0 3rem}
+  .specs div{display:flex;justify-content:space-between;padding:.45rem 0;border-bottom:1px dotted var(--rule);font-size:.94rem}
+  .specs dt{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding-top:.2rem}
+  .specs dd{margin:0;font-family:var(--mono);font-weight:600}
+  .honest{border:1px solid var(--ink);background:var(--raised);box-shadow:6px 6px 0 var(--dim);padding:1.4rem 1.6rem}
+  .honest h3{margin:0 0 .5rem;font-family:var(--mono);font-size:.76rem;letter-spacing:.18em;text-transform:uppercase}
+  .honest p{margin:0;color:var(--soft)}
+  footer{border-top:3px double var(--ink);padding:1.5rem 0 2.2rem;overflow:hidden}
+  .foot-line{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem;font-family:var(--mono);font-size:.74rem;color:var(--soft)}
+  .foot-word{font-family:var(--serif);font-weight:700;font-size:clamp(3rem,10vw,6.2rem);line-height:1;text-align:center;color:transparent;-webkit-text-stroke:1px var(--faint);margin-top:1.4rem;user-select:none}
+  @media (max-width:760px){.steps{grid-template-columns:1fr}.step + .step{border-left:none;padding-left:0}.specs{grid-template-columns:1fr}.fileline .mid{display:none}}
+</style>
+</head>
+<body>
+  <div class="topbar"><div class="wrap"><span>Field reports · X thread intelligence</span><span class="r">Powered by Grok</span></div></div>
+  <header class="mast"><div class="wrap">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><rect width="64" height="64" fill="#1a1611"/><circle cx="26" cy="26" r="12" fill="none" stroke="#f5f0e6" stroke-width="6"/><line x1="35" y1="35" x2="49" y2="49" stroke="#f5f0e6" stroke-width="7" stroke-linecap="round"/><circle cx="26" cy="26" r="4" fill="#bc3f12"/></svg>
+      <span><span class="brand-name">Grok<em>Lens</em></span><span class="brand-tag">X Intelligence</span></span>
+    </a>
+    <nav class="links">
+      <a href="https://lens.euno.cn">Live demo</a>
+      <a href="https://github.com/HiTsumiku/groklens">GitHub</a>
+    </nav>
+  </div></header>
+
+  <main class="wrap">
+    <div class="fileline"><span>Project file — Open source</span><span class="mid">Subject: X / Twitter</span><span>License: MIT</span></div>
+
+    <h1>Turn any X post or thread into a structured <em>intelligence brief</em>.</h1>
+    <p class="sub">Paste a post URL. GrokLens rebuilds the conversation from public endpoints — the focal post, its parent chain, and any quoted post, no X account or API key needed — then Grok distills it into a report you can read in thirty seconds.</p>
+
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://lens.euno.cn">Open the live demo →</a>
+      <a class="btn btn-ghost" href="https://github.com/HiTsumiku/groklens">Read the code</a>
+    </div>
+    <p class="note">This page is a static introduction. The analyzer itself is a Python service and runs at lens.euno.cn.</p>
+
+    <section>
+      <h2 class="sec">How it works</h2>
+      <div class="steps">
+        <div class="step"><span class="no">Step 01</span><h3>Rebuild the conversation</h3><p>The fetcher tries X's guest GraphQL endpoint first, then the syndication endpoint, walking up the reply chain as far as the data goes. Threads are cached in SQLite.</p></div>
+        <div class="step"><span class="no">Step 02</span><h3>Grok reads it</h3><p>The rebuilt thread goes to the Grok API, which returns strict JSON: summary, claims, sentiment, entities. Output is schema-validated, with one repair retry.</p></div>
+        <div class="step"><span class="no">Step 03</span><h3>Or, offline mode</h3><p>No API key? A built-in extractive analyzer produces the same report format and labels itself "Offline demo mode" on the page. No fake AI output.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="sec">Anatomy of a report</h2>
+      <ul class="anatomy">
+        <li><b>TL;DR</b> <span>— the thread in one or two sentences</span></li>
+        <li><b>Key points</b> <span>— what was actually said, in order</span></li>
+        <li><b>Notable claims &amp; stance</b> <span>— who claims what, and how strongly</span></li>
+        <li><b>Sentiment</b> <span>— a score with its reasoning, not just a label</span></li>
+        <li><b>Entities</b> <span>— people, organizations, topics mentioned</span></li>
+        <li><b>Why it matters</b> <span>— context and stakes</span></li>
+        <li><b>Follow-up questions</b> <span>— what to ask next</span></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="sec">Field specs</h2>
+      <dl class="specs">
+        <div><dt>Stack</dt><dd>Python · FastAPI · SQLite</dd></div>
+        <div><dt>Memory</dt><dd>≈ 60 MB RSS</dd></div>
+        <div><dt>Interfaces</dt><dd>Web UI · REST API · CLI</dd></div>
+        <div><dt>Languages</dt><dd>English / 中文 UI</dd></div>
+        <div><dt>Tests</dt><dd>pytest, fixtures + live audit</dd></div>
+        <div><dt>Hosting</dt><dd>One small VPS, systemd + Caddy</dd></div>
+      </dl>
+    </section>
+
+    <section class="honest">
+      <h3>Stated plainly</h3>
+      <p>Public X endpoints have limits: long-form posts can arrive truncated, and a full self-thread can't always be pulled from a single URL — for those, GrokLens has a paste-text mode. The live demo currently runs in offline mode; with Grok for Builders access, it switches to full Grok analysis. The code is MIT-licensed and the audit notes are in the repository.</p>
+    </section>
+  </main>
+
+  <footer><div class="wrap">
+    <div class="foot-line"><span>GrokLens — open-source X thread intelligence, powered by Grok.</span><span><a href="https://lens.euno.cn">lens.euno.cn</a> · <a href="https://github.com/HiTsumiku/groklens">github.com/HiTsumiku/groklens</a></span></div>
+    <div class="foot-word" aria-hidden="true">GROKLENS</div>
+  </div></footer>
+</body>
+</html>
