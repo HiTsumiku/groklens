@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}GrokLens — Turn any X post into an intelligence report{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-fileline">
+    <span>File № 001 — Open collection</span>
+    <span>Subject: X / Twitter</span>
+    <span>Distribution: Public</span>
+  </div>
+  <div class="hero-row">
+    <div>
+      <h1 class="hero-title" data-i18n="hero_title">Turn any X post or thread into a structured intelligence brief.</h1>
+      <p class="hero-sub" data-i18n="hero_sub">
+        Reconstructs the focal post, parent chain, quoted post, and author self-thread without requiring an X API key — then distills claims, sentiment, entities, and follow-up questions.
+      </p>
+    </div>
+    <div class="mode-banner {% if llm_enabled %}mode-grok{% else %}mode-offline{% endif %}">
+      <span class="dot"></span>
+      {% if llm_enabled %}
+        <span data-i18n="mode_grok_banner">Grok AI mode active ({{ llm_model }})</span>
+      {% else %}
+        <span>{{ offline_notice }}</span>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="card analyzer-card">
+  <div class="form-head">
+    <span class="form-title">Request an analysis</span>
+    <span class="form-no">Form GL-01</span>
+  </div>
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab-btn active" data-tab="url" data-i18n="tab_url">X Post URL / ID</button>
+    <button type="button" class="tab-btn" data-tab="text" data-i18n="tab_text">Paste Text Fallback</button>
+  </div>
+
+  <form id="analyze-form">
+    <div id="panel-url" class="tab-panel active">
+      <label class="field-label" for="url-input" data-i18n="label_url">X / Twitter Status URL or Numeric ID</label>
+      <div class="input-row">
+        <input
+          id="url-input"
+          name="url_or_id"
+          type="text"
+          placeholder="https://x.com/jack/status/20 or 20"
+          autocomplete="off"
+        />
+        <button id="analyze-submit" class="btn-primary" type="submit" data-i18n="btn_analyze">Analyze Thread</button>
+      </div>
+      <div class="helper-row">
+        <span data-i18n="hint_url">Supports x.com, twitter.com, or raw tweet IDs. Threads are cached in SQLite.</span>
+        <button type="button" class="link-btn" id="try-sample-btn" data-i18n="btn_sample">Try sample text</button>
+      </div>
+    </div>
+
+    <div id="panel-text" class="tab-panel">
+      <label class="field-label" for="text-input" data-i18n="label_text">Paste X post or thread text (separate thread posts with blank lines)</label>
+      <textarea
+        id="text-input"
+        name="pasted_text"
+        rows="6"
+        placeholder="Paste a post or multi-post thread here..."
+      ></textarea>
+      <div class="input-actions">
+        <button id="analyze-text-submit" class="btn-primary" type="submit" data-i18n="btn_analyze_text">Analyze Pasted Text</button>
+      </div>
+    </div>
+
+    <div class="options-row">
+      <label class="checkbox-label">
+        <input type="checkbox" id="force-offline" name="force_offline" {% if not llm_enabled %}checked disabled{% endif %} />
+        <span data-i18n="opt_force_offline">Force Offline Demo Mode (extractive + EN/ZH lexicon)</span>
+      </label>
+    </div>
+  </form>
+
+  <div id="status-box" class="status-box hidden" role="status"></div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2 data-i18n="recent_heading">Recent Intelligence Reports</h2>
+    <a href="/history" class="view-all" data-i18n="view_all">View all →</a>
+  </div>
+  {% if recent_reports %}
+  <div class="report-list">
+    {% for item in recent_reports %}
+    <a class="report-row" href="/r/{{ item.id }}">
+      <span class="report-row-id">№ {{ item.id }}<br />{{ item.created_at }}</span>
+      <span class="report-row-main">
+        <span class="report-row-author">@{{ item.author_handle }}</span>
+        <p class="report-row-tldr">{{ item.tldr }}</p>
+      </span>
+      <span class="report-row-side">
+        <span class="badge badge-{{ item.sentiment_label }}">{{ item.sentiment_label }}</span>
+        <span class="badge badge-mode">{{ item.analysis_mode }}</span>
+        <span>{{ item.post_count }} post(s)</span>
+      </span>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p data-i18n="empty_recent">No reports yet. Paste an X URL or text above to generate the first intelligence report.</p>
+  </div>
+  {% endif %}
+</section>
+
+<section id="about" class="section card about-card">
+  <h2 data-i18n="about_heading">About Grok Integration &amp; Architecture</h2>
+  <p data-i18n="about_body_1">
+    GrokLens is built around xAI's OpenAI-compatible Grok API (default model: <code>grok-4.7</code> at <code>https://api.x.ai/v1</code>). When an API key is configured, Grok receives the full reconstructed conversation—parent context, focal post, quoted post, and author self-thread—and produces strict JSON matching the intelligence report schema with automatic validation and repair.
+  </p>
+  <p data-i18n="about_body_2">
+    Without an API key, GrokLens runs in honest Offline Demo Mode using an engagement- and position-weighted extractive summarizer plus a bilingual EN/中文 sentiment lexicon, so deployments stay zero-cost and inspectable.
+  </p>
+</section>
+{% endblock %}
