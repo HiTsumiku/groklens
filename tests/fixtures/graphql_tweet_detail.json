@@ -1,0 +1,234 @@
+{
+  "data": {
+    "threaded_conversation_with_instructions": {
+      "instructions": [
+        {
+          "type": "TimelineAddEntries",
+          "entries": [
+            {
+              "entryId": "tweet-100",
+              "content": {
+                "entryType": "TimelineTimelineItem",
+                "itemContent": {
+                  "itemType": "TimelineTweet",
+                  "tweet_results": {
+                    "result": {
+                      "__typename": "Tweet",
+                      "rest_id": "100",
+                      "core": {
+                        "user_results": {
+                          "result": {
+                            "__typename": "User",
+                            "rest_id": "u1",
+                            "is_blue_verified": true,
+                            "legacy": {
+                              "name": "Ada Lovelace",
+                              "screen_name": "ada_dev",
+                              "profile_image_url_https": "https://pbs.twimg.com/profile_images/ada.jpg"
+                            }
+                          }
+                        }
+                      },
+                      "views": { "count": "12000" },
+                      "legacy": {
+                        "id_str": "100",
+                        "full_text": "Setting up the context: we benchmarked lightweight local LLM runners on a 1GB VPS.",
+                        "created_at": "Thu Dec 04 10:00:00 +0000 2026",
+                        "lang": "en",
+                        "conversation_id_str": "100",
+                        "favorite_count": 120,
+                        "retweet_count": 18,
+                        "reply_count": 4,
+                        "quote_count": 2,
+                        "entities": { "hashtags": [], "user_mentions": [], "urls": [] }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "entryId": "tweet-101",
+              "content": {
+                "entryType": "TimelineTimelineItem",
+                "itemContent": {
+                  "itemType": "TimelineTweet",
+                  "tweet_results": {
+                    "result": {
+                      "__typename": "TweetWithVisibilityResults",
+                      "tweet": {
+                        "rest_id": "101",
+                        "core": {
+                          "user_results": {
+                            "result": {
+                              "__typename": "User",
+                              "rest_id": "u1",
+                              "is_blue_verified": true,
+                              "legacy": {
+                                "name": "Ada Lovelace",
+                                "screen_name": "ada_dev",
+                                "profile_image_url_https": "https://pbs.twimg.com/profile_images/ada.jpg"
+                              }
+                            }
+                          }
+                        },
+                        "views": { "count": "98500" },
+                        "quoted_status_result": {
+                          "result": {
+                            "__typename": "Tweet",
+                            "rest_id": "99",
+                            "core": {
+                              "user_results": {
+                                "result": {
+                                  "__typename": "User",
+                                  "rest_id": "u9",
+                                  "legacy": {
+                                    "name": "xAI",
+                                    "screen_name": "xai"
+                                  }
+                                }
+                              }
+                            },
+                            "legacy": {
+                              "id_str": "99",
+                              "full_text": "Grok API now supports strict JSON structured outputs with lower latency.",
+                              "lang": "en",
+                              "favorite_count": 5400,
+                              "retweet_count": 900,
+                              "reply_count": 150,
+                              "entities": { "hashtags": [], "user_mentions": [], "urls": [] }
+                            }
+                          }
+                        },
+                        "legacy": {
+                          "id_str": "101",
+                          "full_text": "Grok 4.7 structured JSON latency dropped by 45% in our tests with @xai! #Grok #AI https://example.com/bench",
+                          "created_at": "Thu Dec 04 10:02:00 +0000 2026",
+                          "lang": "en",
+                          "in_reply_to_status_id_str": "100",
+                          "conversation_id_str": "100",
+                          "favorite_count": 850,
+                          "retweet_count": 140,
+                          "reply_count": 25,
+                          "quote_count": 12,
+                          "bookmark_count": 90,
+                          "entities": {
+                            "hashtags": [{ "text": "Grok" }, { "text": "AI" }],
+                            "user_mentions": [{ "screen_name": "xai" }],
+                            "urls": [{ "expanded_url": "https://example.com/bench", "url": "https://t.co/abc" }]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "entryId": "conversationthread-102",
+              "content": {
+                "entryType": "TimelineTimelineModule",
+                "items": [
+                  {
+                    "entryId": "conversationthread-102-tweet-102",
+                    "item": {
+                      "itemContent": {
+                        "tweet_results": {
+                          "result": {
+                            "__typename": "Tweet",
+                            "rest_id": "102",
+                            "core": {
+                              "user_results": {
+                                "result": {
+                                  "rest_id": "u1",
+                                  "legacy": { "name": "Ada Lovelace", "screen_name": "ada_dev" }
+                                }
+                              }
+                            },
+                            "legacy": {
+                              "id_str": "102",
+                              "full_text": "2/ Memory footprint stayed under 180MB on SQLite + FastAPI, and we expect adoption to grow in 2026.",
+                              "lang": "en",
+                              "in_reply_to_status_id_str": "101",
+                              "conversation_id_str": "100",
+                              "favorite_count": 310,
+                              "retweet_count": 42,
+                              "reply_count": 5,
+                              "entities": { "hashtags": [], "user_mentions": [], "urls": [] }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "entryId": "conversationthread-102-tweet-103",
+                    "item": {
+                      "itemContent": {
+                        "tweet_results": {
+                          "result": {
+                            "__typename": "Tweet",
+                            "rest_id": "103",
+                            "core": {
+                              "user_results": {
+                                "result": {
+                                  "rest_id": "u2",
+                                  "legacy": { "name": "Bob", "screen_name": "bob_other" }
+                                }
+                              }
+                            },
+                            "legacy": {
+                              "id_str": "103",
+                              "full_text": "Nice benchmark, curious about cold start!",
+                              "lang": "en",
+                              "in_reply_to_status_id_str": "101",
+                              "conversation_id_str": "100",
+                              "favorite_count": 10,
+                              "entities": { "hashtags": [], "user_mentions": [], "urls": [] }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "entryId": "conversationthread-102-tweet-104",
+                    "item": {
+                      "itemContent": {
+                        "tweet_results": {
+                          "result": {
+                            "__typename": "Tweet",
+                            "rest_id": "104",
+                            "core": {
+                              "user_results": {
+                                "result": {
+                                  "rest_id": "u1",
+                                  "legacy": { "name": "Ada Lovelace", "screen_name": "ada_dev" }
+                                }
+                              }
+                            },
+                            "legacy": {
+                              "id_str": "104",
+                              "full_text": "3/ Full open-source code is available for self-hosting.",
+                              "lang": "en",
+                              "in_reply_to_status_id_str": "102",
+                              "conversation_id_str": "100",
+                              "favorite_count": 190,
+                              "retweet_count": 20,
+                              "reply_count": 3,
+                              "entities": { "hashtags": [], "user_mentions": [], "urls": [] }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
