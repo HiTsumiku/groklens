@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% block title %}Report {{ report.id }} — GrokLens{% endblock %}
+{% block content %}
+<div class="breadcrumb">
+  <a href="/" data-i18n="back_home">← New Analysis</a>
+  <span class="muted">/</span>
+  <a href="/history" data-i18n="nav_history">History</a>
+  <span class="muted">/</span>
+  <span>№ {{ report.id }}</span>
+</div>
+
+<section class="report-header">
+  <div class="report-doc-line">
+    <div>
+      <div class="mode-banner {% if report.analysis_mode == 'grok' %}mode-grok{% else %}mode-offline{% endif %}">
+        <span class="dot"></span>
+        <span>{{ report.mode_notice }}</span>
+      </div>
+      <h1 class="report-title">
+        {% if report.thread and report.thread.focal_tweet.author.screen_name not in ['unknown', 'pasted'] %}
+          @{{ report.thread.focal_tweet.author.screen_name }}
+          <span class="muted">({{ report.thread.focal_tweet.author.name }})</span>
+        {% else %}
+          <span data-i18n="pasted_report_title">Pasted Post Analysis</span>
+        {% endif %}
+      </h1>
+      <div class="report-meta-line">
+        <span>Report № <code>{{ report.id }}</code></span>
+        <span>Model <code>{{ report.model }}</code></span>
+        <span>Source <code>{{ report.thread.source if report.thread else report.input_mode }}</code></span>
+        <span>Filed {{ report.created_at }}</span>
+      </div>
+      {% if report.source_url.startswith('http') %}
+      <div class="source-link-row">
+        <a href="{{ report.source_url }}" target="_blank" rel="noopener noreferrer">{{ report.source_url }} ↗</a>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="report-actions">
+      <button type="button" class="btn-secondary" id="copy-md-btn" data-i18n="btn_copy_md">Copy Markdown</button>
+      <a class="btn-secondary" href="/api/reports/{{ report.id }}" target="_blank">JSON</a>
+    </div>
+  </div>
+</section>
+
+<div class="report-layout">
+  <div class="report-main">
+    <section class="doc-section">
+      <h2><span class="sec-no">01</span><span data-i18n="sec_tldr">TL;DR</span></h2>
+      <p class="tldr-text">{{ report.tldr }}</p>
+    </section>
+
+    <section class="doc-section">
+      <h2><span class="sec-no">02</span><span data-i18n="sec_key_points">Key Points</span></h2>
+      <ul class="editorial-list">
+        {% for pt in report.key_points %}
+        <li>{{ pt }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="doc-section">
+      <h2><span class="sec-no">03</span><span data-i18n="sec_claims">Notable Claims &amp; Stance</span></h2>
+      <div class="claims-list">
+        {% for c in report.notable_claims %}
+        <div class="claim-item">
+          <div class="claim-head">
+            <span class="badge badge-stance">{{ c.stance }}</span>
+            {% if c.evidence_hint %}<span class="muted small">{{ c.evidence_hint }}</span>{% endif %}
+          </div>
+          <p>{{ c.claim }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="doc-section">
+      <h2><span class="sec-no">04</span><span data-i18n="sec_why">Why It Matters</span></h2>
+      <p>{{ report.why_it_matters }}</p>
+    </section>
+
+    <section class="doc-section">
+      <h2><span class="sec-no">05</span><span data-i18n="sec_questions">Suggested Follow-Up Questions</span></h2>
+      <ul class="editorial-list">
+        {% for q in report.follow_up_questions %}
+        <li>{{ q }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    {% if report.thread %}
+    <section class="doc-section">
+      <h2><span class="sec-no">06</span><span data-i18n="sec_thread">Reconstructed Conversation</span></h2>
+
+      {% if report.thread.parent_chain %}
+      <div class="thread-group">
+        <h3 class="thread-subhead" data-i18n="thread_parents">Parent Chain</h3>
+        {% for t in report.thread.parent_chain %}
+        <article class="tweet-box">
+          <div class="tweet-head">
+            <strong>{{ t.author.name }}</strong>
+            <span class="muted">@{{ t.author.screen_name }}</span>
+            {% if t.created_at %}<span class="muted small">· {{ t.created_at }}</span>{% endif %}
+          </div>
+          <p class="tweet-text">{{ t.text }}</p>
+        </article>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="thread-group">
+        <h3 class="thread-subhead" data-i18n="thread_focal">Focal Post</h3>
+        {% set ft = report.thread.focal_tweet %}
+        <article class="tweet-box tweet-focal">
+          <div class="tweet-head">
+            <strong>{{ ft.author.name }}</strong>
+            <span class="muted">@{{ ft.author.screen_name }}</span>
+            {% if ft.created_at %}<span class="muted small">· {{ ft.created_at }}</span>{% endif %}
+          </div>
+          <p class="tweet-text">{{ ft.text }}</p>
+          <div class="tweet-metrics">
+            <span>Likes <b>{{ ft.metrics.likes }}</b></span>
+            <span>Reposts <b>{{ ft.metrics.retweets }}</b></span>
+            <span>Replies <b>{{ ft.metrics.replies }}</b></span>
+            {% if ft.metrics.views %}<span>Views <b>{{ ft.metrics.views }}</b></span>{% endif %}
+          </div>
+        </article>
+      </div>
+
+      {% if report.thread.quoted_tweet %}
+      <div class="thread-group">
+        <h3 class="thread-subhead" data-i18n="thread_quoted">Quoted Post</h3>
+        {% set qt = report.thread.quoted_tweet %}
+        <article class="tweet-box tweet-quoted">
+          <div class="tweet-head">
+            <strong>{{ qt.author.name }}</strong>
+            <span class="muted">@{{ qt.author.screen_name }}</span>
+          </div>
+          <p class="tweet-text">{{ qt.text }}</p>
+        </article>
+      </div>
+      {% endif %}
+
+      {% if report.thread.self_thread %}
+      <div class="thread-group">
+        <h3 class="thread-subhead" data-i18n="thread_self">Author Self-Thread</h3>
+        {% for t in report.thread.self_thread %}
+        <article class="tweet-box">
+          <div class="tweet-head">
+            <strong>{{ t.author.name }}</strong>
+            <span class="muted">@{{ t.author.screen_name }}</span>
+            {% if t.created_at %}<span class="muted small">· {{ t.created_at }}</span>{% endif %}
+          </div>
+          <p class="tweet-text">{{ t.text }}</p>
+        </article>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </section>
+    {% endif %}
+  </div>
+
+  <aside class="report-sidebar">
+    <section class="section-card">
+      <h2 data-i18n="sec_sentiment">Sentiment</h2>
+      <div class="sentiment-row">
+        <span class="badge badge-{{ report.sentiment.label }}">{{ report.sentiment.label }}</span>
+        <span class="sentiment-score">{{ "%+.2f"|format(report.sentiment.score) }}</span>
+      </div>
+      <div class="sentiment-scale">
+        <span class="sentiment-marker" style="left: {{ ((report.sentiment.score + 1) / 2 * 100)|round(1) }}%"></span>
+      </div>
+      <div class="sentiment-scale-labels">
+        <span>Negative</span><span>Neutral</span><span>Positive</span>
+      </div>
+      <p class="muted small">{{ report.sentiment.rationale }}</p>
+    </section>
+
+    <section class="section-card">
+      <h2 data-i18n="sec_entities">Entities</h2>
+      <div class="entity-block">
+        <div class="entity-label" data-i18n="ent_people">People</div>
+        <div class="chip-list">
+          {% for item in report.entities.people %}<span class="chip">{{ item }}</span>{% else %}<span class="muted small">—</span>{% endfor %}
+        </div>
+      </div>
+      <div class="entity-block">
+        <div class="entity-label" data-i18n="ent_orgs">Organizations</div>
+        <div class="chip-list">
+          {% for item in report.entities.orgs %}<span class="chip">{{ item }}</span>{% else %}<span class="muted small">—</span>{% endfor %}
+        </div>
+      </div>
+      <div class="entity-block">
+        <div class="entity-label" data-i18n="ent_topics">Topics</div>
+        <div class="chip-list">
+          {% for item in report.entities.topics %}<span class="chip">{{ item }}</span>{% else %}<span class="muted small">—</span>{% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2 data-i18n="sec_stats">Thread Stats</h2>
+      <dl class="stats-grid">
+        <div><dt data-i18n="stat_posts">Posts</dt><dd>{{ report.stats.post_count }}</dd></div>
+        <div><dt data-i18n="stat_words">Words</dt><dd>{{ report.stats.word_count }}</dd></div>
+        <div><dt data-i18n="stat_likes">Likes</dt><dd>{{ report.stats.total_likes }}</dd></div>
+        <div><dt data-i18n="stat_reposts">Reposts</dt><dd>{{ report.stats.total_retweets }}</dd></div>
+        <div><dt data-i18n="stat_replies">Replies</dt><dd>{{ report.stats.total_replies }}</dd></div>
+        <div><dt data-i18n="stat_views">Views</dt><dd>{{ report.stats.total_views }}</dd></div>
+      </dl>
+      {% if report.stats.links %}
+      <div class="entity-block">
+        <div class="entity-label" data-i18n="ent_links">Links</div>
+        <ul class="link-list">
+          {% for u in report.stats.links %}
+          <li><a href="{{ u }}" target="_blank" rel="noopener noreferrer">{{ u }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </section>
+  </aside>
+</div>
+
+<textarea id="raw-markdown" class="hidden" readonly>{{ report_markdown }}</textarea>
+{% endblock %}
