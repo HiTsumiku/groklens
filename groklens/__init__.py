@@ -1,3 +1,3 @@
-"""GrokLens: Turn any X (Twitter) post or thread into a structured intelligence report."""
+"""GrokLens: fetch X posts and summarize them into readable reports."""
 
 __version__ = "0.1.0"
