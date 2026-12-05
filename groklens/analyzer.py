@@ -1,4 +1,4 @@
-"""Provider-abstracted analysis engine (xAI Grok / OpenAI-compatible + Offline analyzer)."""
+"""Thread analyzer: calls an OpenAI-compatible LLM (Grok by default) or runs offline."""
 
 from __future__ import annotations
 
@@ -27,15 +27,15 @@ from groklens.models import (
     TweetItem,
 )
 
-OFFLINE_MODE_NOTICE = "Offline demo mode — add a Grok API key for full AI analysis"
+OFFLINE_MODE_NOTICE = "Offline demo mode — no LLM_API_KEY set (using local extractive summary)"
 
-_HASHTAG_RE = re.compile(r"#([A-Za-z0-9_\u4e00-\u9fff]+)")
+_HASHTAG_RE = re.compile(r"#([A-Za-z0-9_\u3040-\u30ff\u4e00-\u9fff]+)")
 _MENTION_RE = re.compile(r"@([A-Za-z0-9_]{1,30})")
 _URL_RE = re.compile(r"https?://[^\s<>\"')]+", re.IGNORECASE)
 _CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?。！？])\s+|\n+")
 _WORD_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_'-]{1,}|[\u4e00-\u9fff]{2,}")
-_CAPITALIZED_PHRASE_RE = re.compile(r"\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2})\b")
+_CAPITALIZED_PHRASE_RE = re.compile(r"\b([A-Z][a-z]+(?:[ \t]+[A-Z][a-z]+){1,2})\b")
 _ACRONYM_RE = re.compile(r"\b([A-Z]{2,6})\b")
 
 _EN_STOPWORDS = {
@@ -75,16 +75,18 @@ _EN_NEG = {
 _EN_NEGATIONS = {"not", "no", "never", "dont", "don't", "isnt", "isn't", "cant", "can't", "wont", "won't"}
 
 _ZH_POS = [
-    "太好了", "很棒", "优秀", "厉害", "支持", "突破", "利好", "增长", "成功", "创新",
-    "喜欢", "推荐", "给力", "强大", "清晰", "值得", "惊喜", "提升", "开源", "高效",
-    "稳定", "牛", "赞", "好", "棒", "强",
+    "太好了", "很好", "好用", "好评", "极好", "优秀", "厉害", "支持", "突破", "利好",
+    "增长", "成功", "创新", "喜欢", "推荐", "给力", "强大", "清晰", "值得", "惊喜",
+    "提升", "开源", "高效", "稳定", "不错", "很棒", "赞", "棒",
 ]
 
 _ZH_NEG = [
     "糟糕", "太差", "失败", "暴跌", "骗局", "垃圾", "风险", "问题", "崩盘", "失望",
     "反对", "误导", "漏洞", "卡顿", "封号", "封锁", "造假", "虚假", "危险", "担忧",
-    "糟糕", "差", "烂", "坑", "崩", "跌", "慢", "贵",
+    "差劲", "很差", "很烂", "踩坑",
 ]
+
+_ZH_PROBLEM_NEUTRALIZED_RE = re.compile(r"(?:没|没有|解决[了过]?[^\n。！？]{0,6})问题")
 
 
 class AnalysisError(Exception):
@@ -167,11 +169,7 @@ def build_thread_from_pasted_text(pasted_text: str, source_url: str = "") -> Thr
 
 def compute_thread_stats(thread: ThreadContext) -> ThreadStats:
     """Compute engagement, structural, and entity statistics over a ThreadContext."""
-    tweets = thread.all_tweets()
-    if thread.quoted_tweet and all(t.id != thread.quoted_tweet.id for t in tweets):
-        stat_tweets = [*tweets]
-    else:
-        stat_tweets = tweets
+    stat_tweets = thread.all_tweets()
 
     hashtags: list[str] = []
     mentions: list[str] = []
@@ -253,8 +251,9 @@ def _score_sentiment_en_zh(text: str) -> SentimentResult:
     for phrase in _ZH_POS:
         if phrase in text:
             pos_hits.append(phrase)
+    zh_neg_text = _ZH_PROBLEM_NEUTRALIZED_RE.sub("", text)
     for phrase in _ZH_NEG:
-        if phrase in text:
+        if phrase in zh_neg_text:
             neg_hits.append(phrase)
 
     pos_n = len(pos_hits)
@@ -265,7 +264,7 @@ def _score_sentiment_en_zh(text: str) -> SentimentResult:
         return SentimentResult(
             label="neutral",
             score=0.0,
-            rationale="No strong positive or negative lexicon markers detected; tone appears informational or neutral.",
+            rationale="No positive or negative words from the EN/ZH word list matched; tone looks neutral or informational.",
         )
 
     raw_score = (pos_n - neg_n) / max(total, 3)
@@ -282,7 +281,7 @@ def _score_sentiment_en_zh(text: str) -> SentimentResult:
 
     pos_preview = ", ".join(dict.fromkeys(pos_hits[:3]))
     neg_preview = ", ".join(dict.fromkeys(neg_hits[:3]))
-    parts = [f"Matched {pos_n} positive and {neg_n} negative EN/ZH lexicon signals"]
+    parts = [f"Matched {pos_n} positive and {neg_n} negative EN/ZH word-list hits"]
     if pos_preview:
         parts.append(f"positive: {pos_preview}")
     if neg_preview:
@@ -346,21 +345,21 @@ def _extract_claims(sentences: list[tuple[float, str]]) -> list[NotableClaim]:
     for _, sent in sentences:
         lower = sent.lower()
         stance: Literal["factual", "opinion", "prediction", "speculative", "disputed"] = "opinion"
-        hint = "Derived from thread text"
+        hint = "Pulled from post text"
 
         if re.search(r"\b(will|going to|expect|forecast|predict|by 20\d\d)\b", lower) or any(
             k in sent for k in ("将", "将会", "预测", "预计")
         ):
             stance = "prediction"
-            hint = "Forward-looking statement"
+            hint = "Forward-looking wording"
         elif re.search(r"\b\d+(?:\.\d+)?%|\$\d+|\b20\d\d\b|\b\d{2,}\b", sent):
             stance = "factual"
-            hint = "Contains quantitative/date reference"
+            hint = "Includes a number or date"
         elif any(k in lower for k in ("maybe", "might", "rumor", "allegedly", "could be")) or any(
             k in sent for k in ("可能", "或许", "据说", "传闻")
         ):
             stance = "speculative"
-            hint = "Hedging or unverified framing"
+            hint = "Uses hedging language"
         elif len(sent) < 25:
             continue
 
@@ -373,7 +372,7 @@ def _extract_claims(sentences: list[tuple[float, str]]) -> list[NotableClaim]:
             NotableClaim(
                 claim=sentences[0][1][:240],
                 stance="opinion",
-                evidence_hint="Primary statement from post",
+                evidence_hint="Lead sentence from post",
             )
         )
     return claims
@@ -460,21 +459,21 @@ def analyze_offline(
 
     topic_summary = ", ".join(entities.topics[:3]) if entities.topics else "general commentary"
     eng_summary = (
-        f"Observed engagement: {stats.total_likes:,} likes, {stats.total_retweets:,} reposts, "
+        f"Attached metrics: {stats.total_likes:,} likes, {stats.total_retweets:,} reposts, "
         f"{stats.total_replies:,} replies."
         if (stats.total_likes or stats.total_retweets or stats.total_replies)
-        else "No public engagement metrics were attached (or text was pasted directly)."
+        else "No engagement counts were returned (normal for pasted text or partial fetches)."
     )
     why_it_matters = (
-        f"This conversation spans {' + '.join(context_bits)} centered on {topic_summary}. "
-        f"{eng_summary} Add a Grok API key for deeper causal context and real-time synthesis."
+        f"Covers {' + '.join(context_bits)} around {topic_summary}. "
+        f"{eng_summary} Set LLM_API_KEY to have Grok summarize the context instead of these local rules."
     )
 
     main_topic = entities.topics[0] if entities.topics else "this post"
     follow_ups = [
-        f"What primary sources or data back up the main claim about {main_topic}?",
-        "How have replies or broader X discussions reacted to this thread since publication?",
-        "Are there counter-arguments or missing context from earlier in the conversation?",
+        f"What primary source backs up the main point about {main_topic}?",
+        "What do replies or quote posts on X add to this?",
+        "Is there missing context earlier in the thread or in linked pages?",
     ]
 
     return IntelligenceReport(
@@ -668,7 +667,7 @@ async def analyze_with_llm(
         input_mode=input_mode,
         analysis_mode="grok",
         model=settings.llm_model,
-        mode_notice=f"Analyzed with Grok ({settings.llm_model})",
+        mode_notice=f"Grok API ({settings.llm_model})",
         tldr=parsed.tldr,
         key_points=parsed.key_points,
         notable_claims=parsed.notable_claims,
