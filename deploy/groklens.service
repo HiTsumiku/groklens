@@ -1,0 +1,22 @@
+[Unit]
+Description=GrokLens X Thread Intelligence Service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=groklens
+Group=groklens
+WorkingDirectory=/opt/groklens
+EnvironmentFile=/opt/groklens/.env
+ExecStart=/opt/groklens/.venv/bin/uvicorn groklens.web:app --host 127.0.0.1 --port 8000 --workers 1
+Restart=always
+RestartSec=5
+MemoryMax=512M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/groklens/data
+
+[Install]
+WantedBy=multi-user.target
