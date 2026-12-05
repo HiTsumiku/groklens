@@ -129,3 +129,26 @@ def test_api_rate_limit_and_daily_cap() -> None:
         capped = tc.post("/api/analyze", json={"pasted_text": "Test LLM cap"})
         assert capped.status_code == 429
         assert capped.json()["error"] == "daily_cap_reached"
+
+
+def test_failed_fetch_does_not_consume_llm_daily_cap() -> None:
+    def fail_handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(404)
+
+    app = _make_test_app(
+        rate_limit=20,
+        daily_cap=1,
+        api_key="xai-key",
+        mock_transport=httpx.MockTransport(fail_handler),
+    )
+    with TestClient(app) as tc:
+        bad = tc.post("/api/analyze", json={"url_or_id": "not-a-url"})
+        assert bad.status_code == 400
+        missing = tc.post("/api/analyze", json={"url_or_id": "https://x.com/jack/status/1234567890123456789"})
+        assert missing.status_code == 404
+
+        # The 1 daily LLM slot must still be unconsumed; force_offline=True skips it,
+        # while a regular pasted_text call consumes the single slot and the next hits 429.
+        assert tc.app.state.db.get_bucket_count(
+            f"llm_daily:{__import__('datetime').datetime.now(__import__('datetime').timezone.utc).strftime('%Y%m%d')}"
+        ) == 0
