@@ -11,7 +11,7 @@
     <div>
       <h1 class="hero-title" data-i18n="hero_title">Turn any X post or thread into a structured intelligence brief.</h1>
       <p class="hero-sub" data-i18n="hero_sub">
-        Reconstructs the focal post, parent chain, quoted post, and author self-thread without requiring an X API key — then distills claims, sentiment, entities, and follow-up questions.
+        Fetches the post, any quoted post, and reply parents without an X API key — then summarizes claims, tone, entities, and follow-up questions with Grok or a local fallback.
       </p>
     </div>
     <div class="mode-banner {% if llm_enabled %}mode-grok{% else %}mode-offline{% endif %}">
@@ -49,13 +49,13 @@
         <button id="analyze-submit" class="btn-primary" type="submit" data-i18n="btn_analyze">Analyze Thread</button>
       </div>
       <div class="helper-row">
-        <span data-i18n="hint_url">Supports x.com, twitter.com, or raw tweet IDs. Threads are cached in SQLite.</span>
+        <span data-i18n="hint_url">Accepts x.com, twitter.com, or numeric tweet IDs. Results are cached in SQLite.</span>
         <button type="button" class="link-btn" id="try-sample-btn" data-i18n="btn_sample">Try sample text</button>
       </div>
     </div>
 
     <div id="panel-text" class="tab-panel">
-      <label class="field-label" for="text-input" data-i18n="label_text">Paste X post or thread text (separate thread posts with blank lines)</label>
+      <label class="field-label" for="text-input" data-i18n="label_text">Paste X post or thread text (separate posts in a thread with blank lines)</label>
       <textarea
         id="text-input"
         name="pasted_text"
@@ -70,7 +70,7 @@
     <div class="options-row">
       <label class="checkbox-label">
         <input type="checkbox" id="force-offline" name="force_offline" {% if not llm_enabled %}checked disabled{% endif %} />
-        <span data-i18n="opt_force_offline">Force Offline Demo Mode (extractive + EN/ZH lexicon)</span>
+        <span data-i18n="opt_force_offline">Force offline mode (local extractive summary + EN/ZH word list)</span>
       </label>
     </div>
   </form>
@@ -102,18 +102,18 @@
   </div>
   {% else %}
   <div class="empty-state">
-    <p data-i18n="empty_recent">No reports yet. Paste an X URL or text above to generate the first intelligence report.</p>
+    <p data-i18n="empty_recent">No reports yet. Paste an X link or text above to run your first one.</p>
   </div>
   {% endif %}
 </section>
 
 <section id="about" class="section card about-card">
-  <h2 data-i18n="about_heading">About Grok Integration &amp; Architecture</h2>
+  <h2 data-i18n="about_heading">How It Works (and Current Limits)</h2>
   <p data-i18n="about_body_1">
-    GrokLens is built around xAI's OpenAI-compatible Grok API (default model: <code>grok-4.7</code> at <code>https://api.x.ai/v1</code>). When an API key is configured, Grok receives the full reconstructed conversation—parent context, focal post, quoted post, and author self-thread—and produces strict JSON matching the intelligence report schema with automatic validation and repair.
+    GrokLens first tries X's guest GraphQL endpoint and falls back to <code>cdn.syndication.twimg.com</code> when GraphQL returns 404 or blocks server IPs (which is common right now). Syndication returns the post, any quoted post, and up to 9 parent replies, though it cuts off long Note Tweets at 280 characters, omits retweets/views, and doesn't include downward self-threads — paste full threads into Paste Text mode when needed.
   </p>
   <p data-i18n="about_body_2">
-    Without an API key, GrokLens runs in honest Offline Demo Mode using an engagement- and position-weighted extractive summarizer plus a bilingual EN/中文 sentiment lexicon, so deployments stay zero-cost and inspectable.
+    With <code>LLM_API_KEY</code> set, GrokLens sends the fetched text to <code>grok-4.7</code> at <code>https://api.x.ai/v1</code> (or any OpenAI-compatible URL) and enforces JSON output with one repair retry. Without a key, it falls back to a local extractive summary and an EN/中文 word list.
   </p>
 </section>
 {% endblock %}
