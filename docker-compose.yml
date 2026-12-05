@@ -1,0 +1,17 @@
+services:
+  groklens:
+    build: .
+    container_name: groklens
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - GROKLENS_DB_PATH=/app/data/groklens.db
+    volumes:
+      - groklens_data:/app/data
+    mem_limit: 512m
+
+volumes:
+  groklens_data:
