@@ -25,18 +25,6 @@ GrokLens is a lightweight, open-source web app, REST API, and CLI that reconstru
 
 ---
 
-## Screenshots
-
-<p align="center">
-  <img src="https://lens.euno.cn/static/shots/home.png" alt="GrokLens home — request an analysis" width="100%" />
-</p>
-
-<p align="center">
-  <img src="https://lens.euno.cn/static/shots/report.png" alt="GrokLens intelligence report" width="100%" />
-</p>
-
----
-
 ## Why Grok?
 
 X threads are dense, fast-moving, and often refer to events happening right now. Grok (`grok-4.7` via `https://api.x.ai/v1`) is uniquely positioned for X intelligence:
