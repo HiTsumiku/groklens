@@ -1,0 +1,51 @@
+{
+  "__typename": "Tweet",
+  "id_str": "200",
+  "text": "Great launch from @xai on real-time API tooling! #BuildWithGrok https://x.ai",
+  "created_at": "2026-12-04T12:00:00.000Z",
+  "lang": "en",
+  "favorite_count": 420,
+  "retweet_count": 65,
+  "conversation_count": 19,
+  "user": {
+    "id_str": "u55",
+    "name": "Grace Hopper",
+    "screen_name": "grace_h",
+    "verified": true,
+    "profile_image_url_https": "https://pbs.twimg.com/profile_images/grace.jpg"
+  },
+  "entities": {
+    "hashtags": [{ "text": "BuildWithGrok" }],
+    "user_mentions": [{ "screen_name": "xai" }],
+    "urls": [{ "expanded_url": "https://x.ai", "url": "https://t.co/xai" }]
+  },
+  "mediaDetails": [
+    {
+      "type": "photo",
+      "media_url_https": "https://pbs.twimg.com/media/sample.jpg",
+      "ext_alt_text": "Architecture diagram"
+    }
+  ],
+  "parent": {
+    "id_str": "199",
+    "text": "Earlier thread about developer API latency improvements.",
+    "lang": "en",
+    "favorite_count": 50,
+    "user": {
+      "id_str": "u55",
+      "name": "Grace Hopper",
+      "screen_name": "grace_h"
+    }
+  },
+  "quoted_tweet": {
+    "id_str": "198",
+    "text": "Announcing lower JSON latency across xAI endpoints.",
+    "lang": "en",
+    "favorite_count": 1200,
+    "user": {
+      "id_str": "u9",
+      "name": "xAI",
+      "screen_name": "xai"
+    }
+  }
+}
