@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 120" width="560" height="120">
+  <g transform="translate(8,12) scale(1.5)">
+    <rect width="64" height="64" fill="#1a1611"/>
+    <circle cx="26" cy="26" r="12" fill="none" stroke="#f5f0e6" stroke-width="6"/>
+    <line x1="35" y1="35" x2="49" y2="49" stroke="#f5f0e6" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="26" cy="26" r="4" fill="#bc3f12"/>
+  </g>
+  <text x="128" y="72" font-family="Georgia, 'Times New Roman', serif" font-size="52" font-weight="bold" fill="#1a1611">Grok<tspan font-style="italic" fill="#bc3f12">Lens</tspan></text>
+  <text x="130" y="100" font-family="'Courier New', monospace" font-size="15" letter-spacing="5" fill="#8a8172">X THREAD INTELLIGENCE</text>
+</svg>
