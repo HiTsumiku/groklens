@@ -60,7 +60,7 @@ async def _run_cli_async(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="groklens",
-        description="Turn any X (Twitter) post or thread into a structured intelligence report.",
+        description="Fetch an X post (or read pasted text) and print a Markdown or JSON report.",
     )
     parser.add_argument(
         "target",
@@ -69,22 +69,22 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--text",
-        help="Analyze raw pasted post/thread text instead of fetching an X URL.",
+        help="Analyze pasted text directly instead of fetching from X (separate posts with blank lines).",
     )
     parser.add_argument(
         "--offline",
         action="store_true",
-        help="Force offline demo analyzer even if LLM_API_KEY is configured.",
+        help="Use the local extractive analyzer even when LLM_API_KEY is set.",
     )
     parser.add_argument(
         "--no-cache",
         action="store_true",
-        help="Bypass SQLite thread cache when fetching from X.",
+        help="Skip the SQLite thread cache and fetch fresh from X.",
     )
     parser.add_argument(
         "--json",
         action="store_true",
-        help="Output raw JSON instead of Markdown.",
+        help="Print raw report JSON instead of Markdown.",
     )
     return parser
 
