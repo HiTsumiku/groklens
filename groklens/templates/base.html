@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}GrokLens — X Thread Intelligence{% endblock %}</title>
+  <meta name="description" content="GrokLens turns any X post or thread into a structured intelligence report, powered by the Grok API." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500;1,6..72,600&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="masthead-top">
+    <div class="container masthead-top-inner">
+      <span>Field reports · X thread intelligence</span>
+      <span class="mt-mid">Open source · MIT License</span>
+      <span class="mt-right">Powered by Grok</span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64" width="40" height="40" focusable="false"><rect width="64" height="64" fill="#1a1611"/><circle cx="27" cy="27" r="12.5" fill="none" stroke="#f5f0e6" stroke-width="5"/><line x1="36.5" y1="36.5" x2="50" y2="50" stroke="#f5f0e6" stroke-width="6" stroke-linecap="round"/><circle cx="27" cy="27" r="3.6" fill="#bc3f12"/></svg></span>
+        <span class="brand-text">
+          <span class="brand-name">Grok<em>Lens</em></span>
+          <span class="brand-tag" data-i18n="brand_tag">X Intelligence</span>
+        </span>
+      </a>
+      <nav class="nav-links">
+        <a href="/" class="nav-link {% if active_nav == 'home' %}active{% endif %}" data-i18n="nav_home">Analyze</a>
+        <a href="/history" class="nav-link {% if active_nav == 'history' %}active{% endif %}" data-i18n="nav_history">History</a>
+        <a href="/#about" class="nav-link" data-i18n="nav_about">About Grok</a>
+        <button id="lang-toggle" class="lang-btn" type="button" aria-label="Switch language">EN / 中文</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <span data-i18n="footer_desc">GrokLens — Open-source X thread reconstruction &amp; intelligence powered by Grok.</span>
+        <span class="footer-meta">
+          <a href="/healthz">/healthz</a> · <a href="/api/reports">/api/reports</a>
+        </span>
+      </div>
+      <div class="footer-word" aria-hidden="true">GROKLENS</div>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
