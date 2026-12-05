@@ -59,7 +59,7 @@ def create_app(
     app = FastAPI(
         title="GrokLens",
         version=__version__,
-        description="Turn any X (Twitter) post or thread into a structured intelligence report powered by Grok.",
+        description="Fetch X posts and summarize them with Grok or a local offline fallback.",
     )
     app.state.settings = cfg
     app.state.db = database
@@ -97,16 +97,6 @@ def create_app(
 
     @app.post("/api/analyze")
     async def api_analyze(request: Request, payload: AnalyzeRequest) -> JSONResponse:
-        ip = _client_ip(request)
-        try:
-            check_and_consume_ip_limit(database, ip, cfg.analyze_rate_limit_per_hour)
-        except RateLimitExceeded as exc:
-            return JSONResponse(
-                status_code=429,
-                headers={"Retry-After": str(exc.retry_after_seconds)},
-                content={"error": "rate_limited", "message": exc.message},
-            )
-
         has_url = bool(payload.url_or_id and payload.url_or_id.strip())
         has_text = bool(payload.pasted_text and payload.pasted_text.strip())
 
@@ -119,16 +109,15 @@ def create_app(
                 },
             )
 
-        use_llm = cfg.llm_enabled and not payload.force_offline
-        if use_llm:
-            try:
-                check_and_consume_llm_daily_cap(database, cfg.llm_daily_cap)
-            except RateLimitExceeded as exc:
-                return JSONResponse(
-                    status_code=429,
-                    headers={"Retry-After": str(exc.retry_after_seconds)},
-                    content={"error": "daily_cap_reached", "message": exc.message},
-                )
+        ip = _client_ip(request)
+        try:
+            check_and_consume_ip_limit(database, ip, cfg.analyze_rate_limit_per_hour)
+        except RateLimitExceeded as exc:
+            return JSONResponse(
+                status_code=429,
+                headers={"Retry-After": str(exc.retry_after_seconds)},
+                content={"error": "rate_limited", "message": exc.message},
+            )
 
         try:
             if has_url:
@@ -140,6 +129,17 @@ def create_app(
             else:
                 thread = build_thread_from_pasted_text(payload.pasted_text or "")
                 input_mode = "text"
+
+            use_llm = cfg.llm_enabled and not payload.force_offline
+            if use_llm:
+                try:
+                    check_and_consume_llm_daily_cap(database, cfg.llm_daily_cap)
+                except RateLimitExceeded as exc:
+                    return JSONResponse(
+                        status_code=429,
+                        headers={"Retry-After": str(exc.retry_after_seconds)},
+                        content={"error": "daily_cap_reached", "message": exc.message},
+                    )
 
             report = await analyze_thread(
                 thread,
