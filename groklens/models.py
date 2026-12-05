@@ -154,7 +154,7 @@ class IntelligenceReport(BaseModel):
     input_mode: Literal["url", "text"] = "url"
     analysis_mode: Literal["grok", "offline"] = "offline"
     model: str = "offline-extractive-v1"
-    mode_notice: str = "Offline demo mode — add a Grok API key for full AI analysis"
+    mode_notice: str = "Offline demo mode — no LLM_API_KEY set (using local extractive summary)"
     tldr: str
     key_points: list[str] = Field(default_factory=list)
     notable_claims: list[NotableClaim] = Field(default_factory=list)
