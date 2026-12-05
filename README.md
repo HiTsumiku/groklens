@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://lens.euno.cn"><img src="https://img.shields.io/badge/Live_Demo-lens.euno.cn-bc3f12?style=flat-square" alt="Live Demo" /></a>
+  <a href="https://pid.loc.cc"><img src="https://img.shields.io/badge/Live_Demo-pid.loc.cc-bc3f12?style=flat-square" alt="Live Demo" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1a1611?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Python-3.10+-1a1611?style=flat-square" alt="Python 3.10+" />
   <img src="https://img.shields.io/badge/Tests-16_passing-2e6b34?style=flat-square" alt="16 tests passing" />
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://lens.euno.cn"><b>Live Demo</b></a> ·
+  <a href="https://pid.loc.cc"><b>Live Demo</b></a> ·
   <a href="#quickstart">Quickstart</a> ·
   <a href="#what-x-fetching-actually-gets-today">Fetching Limits</a> ·
   <a href="#rest-api">REST API</a> ·
