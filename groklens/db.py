@@ -219,6 +219,47 @@ class Database:
 
     # ---- Rate limiting & daily cap ----
 
+    def try_consume_bucket(self, bucket_key: str, limit: int, ttl_seconds: int) -> tuple[bool, int]:
+        """Atomically check and increment a rate-limit bucket inside one lock/transaction."""
+        if limit <= 0:
+            return False, 0
+        now = int(time.time())
+        expires_at = now + ttl_seconds
+        with self._lock:
+            conn = self._connect()
+            try:
+                conn.execute("DELETE FROM rate_limits WHERE expires_at < ?", (now,))
+                row = conn.execute(
+                    "SELECT count, expires_at FROM rate_limits WHERE bucket_key = ?",
+                    (bucket_key,),
+                ).fetchone()
+                if row and int(row["expires_at"]) >= now:
+                    current = int(row["count"])
+                    if current >= limit:
+                        conn.commit()
+                        return False, current
+                    new_count = current + 1
+                    conn.execute(
+                        "UPDATE rate_limits SET count = ? WHERE bucket_key = ?",
+                        (new_count, bucket_key),
+                    )
+                else:
+                    new_count = 1
+                    conn.execute(
+                        """
+                        INSERT INTO rate_limits (bucket_key, count, expires_at)
+                        VALUES (?, ?, ?)
+                        ON CONFLICT(bucket_key) DO UPDATE SET
+                            count = excluded.count,
+                            expires_at = excluded.expires_at
+                        """,
+                        (bucket_key, new_count, expires_at),
+                    )
+                conn.commit()
+                return True, new_count
+            finally:
+                self._close_if_needed(conn)
+
     def increment_bucket(self, bucket_key: str, ttl_seconds: int) -> int:
         now = int(time.time())
         expires_at = now + ttl_seconds
