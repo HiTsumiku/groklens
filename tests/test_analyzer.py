@@ -117,3 +117,21 @@ def test_llm_analyzer_with_json_repair() -> None:
             assert report.entities.orgs == ["xAI"]
 
     asyncio.run(_run())
+
+
+def test_offline_analyzer_cjk_and_newline_entities() -> None:
+    zh_solved = build_thread_from_pasted_text("现在有一个 AI 应用，解决了这个问题，非常推荐。")
+    rep = analyze_offline(zh_solved, input_mode="text")
+    assert rep.sentiment.label == "positive"
+    assert rep.sentiment.score > 0
+
+    multiline = build_thread_from_pasted_text(
+        "Agency > Intelligence.\n\nAre you hiring for agency? Intelligence is abundant."
+    )
+    rep_ml = analyze_offline(multiline, input_mode="text")
+    assert all("\n" not in p for p in rep_ml.entities.people)
+
+    ja_post = build_thread_from_pasted_text("新機能リリース！ #月に行くならお年玉")
+    rep_ja = analyze_offline(ja_post, input_mode="text")
+    assert "#月に行くならお年玉" in rep_ja.entities.topics
+    assert "#月" not in rep_ja.entities.topics
