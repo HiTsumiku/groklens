@@ -1,8 +1,39 @@
-# GrokLens
+<p align="center">
+  <img src="docs/banner.svg" alt="GrokLens — Turn any X post into an intelligence report" width="100%" />
+</p>
+
+<p align="center">
+  <a href="https://lens.euno.cn"><img src="https://img.shields.io/badge/Live_Demo-lens.euno.cn-bc3f12?style=flat-square" alt="Live Demo" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1a1611?style=flat-square" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/Python-3.11+-1a1611?style=flat-square" alt="Python 3.11+" />
+  <img src="https://img.shields.io/badge/Tests-13_passing-2e6b34?style=flat-square" alt="13 tests passing" />
+  <img src="https://img.shields.io/badge/Powered_by-Grok-1a1611?style=flat-square" alt="Powered by Grok" />
+</p>
+
+<p align="center">
+  <a href="https://lens.euno.cn"><b>Live Demo</b></a> ·
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="#rest-api">REST API</a> ·
+  <a href="#configuration">Configuration</a> ·
+  <a href="#中文说明-chinese-overview">中文说明</a> ·
+  <a href="#roadmap">Roadmap</a>
+</p>
 
 **Turn any X (Twitter) post or thread into a structured intelligence report, powered by Grok.**
 
 GrokLens is a lightweight, open-source web app, REST API, and CLI that reconstructs an X conversation (focal post, parent chain, quoted post, and author self-thread) without requiring an X account or X API key, and distills it into an intelligence brief with TL;DR, key points, notable claims with stance, EN/ZH sentiment, extracted entities, "why it matters", and suggested follow-up questions.
+
+---
+
+## Screenshots
+
+<p align="center">
+  <img src="https://lens.euno.cn/static/shots/home.png" alt="GrokLens home — request an analysis" width="100%" />
+</p>
+
+<p align="center">
+  <img src="https://lens.euno.cn/static/shots/report.png" alt="GrokLens intelligence report" width="100%" />
+</p>
 
 ---
 
@@ -115,12 +146,6 @@ Append [deploy/Caddyfile.snippet](deploy/Caddyfile.snippet) to `/etc/caddy/Caddy
 - `GET /api/reports/{id}/markdown` — Markdown export of the report.
 
 Web pages: `/` (home & analyzer), `/r/{id}` (report permalink), `/history` (paginated archive).
-
----
-
-## Screenshots
-
-> _Placeholder: add screenshots of the dark editorial report view (`/r/<id>`), bilingual EN/中文 toggle, and paste-text fallback UI here._
 
 ---
 
