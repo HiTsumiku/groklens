@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import json
 import math
 import re
@@ -80,7 +81,20 @@ _STATUS_URL_RE = re.compile(
     re.IGNORECASE,
 )
 _RAW_ID_RE = re.compile(r"^\s*(\d{1,25})\s*$")
+_MAX_SNOWFLAKE_ID = (1 << 63) - 1
 _BASE36_ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyz"
+
+
+def _validate_tweet_id_range(tweet_id: str) -> str:
+    val = int(tweet_id)
+    if val <= 0 or val > _MAX_SNOWFLAKE_ID:
+        raise FetchError(
+            FetchErrorCode.INVALID_URL,
+            "Tweet status ID is out of valid 64-bit range.",
+            details=f"ID: {tweet_id[:40]}",
+            status_code=400,
+        )
+    return tweet_id
 
 
 def parse_tweet_id(url_or_id: str) -> str:
@@ -94,11 +108,11 @@ def parse_tweet_id(url_or_id: str) -> str:
         )
     raw_match = _RAW_ID_RE.match(cleaned)
     if raw_match:
-        return raw_match.group(1)
+        return _validate_tweet_id_range(raw_match.group(1))
 
     url_match = _STATUS_URL_RE.search(cleaned)
     if url_match:
-        return url_match.group(1)
+        return _validate_tweet_id_range(url_match.group(1))
 
     raise FetchError(
         FetchErrorCode.INVALID_URL,
@@ -261,7 +275,7 @@ def _parse_graphql_tweet(node: Any, depth: int = 0) -> Optional[TweetItem]:
         .get("result", {})
         .get("text")
     )
-    text = str(note_text or legacy.get("full_text") or legacy.get("text") or "").strip()
+    text = html.unescape(str(note_text or legacy.get("full_text") or legacy.get("text") or "")).strip()
 
     user_result = ((raw.get("core") or {}).get("user_results") or {}).get("result")
     author = _parse_graphql_user(user_result)
@@ -457,7 +471,7 @@ def _parse_syndication_tweet_item(data: dict[str, Any], depth: int = 0) -> Optio
     if not isinstance(data, dict):
         return None
     tweet_id = str(data.get("id_str") or data.get("id") or "")
-    text = str(data.get("text") or "").strip()
+    text = html.unescape(str(data.get("text") or "")).strip()
     if not tweet_id or not text:
         return None
 
@@ -775,12 +789,11 @@ class XThreadFetcher:
             "Unable to fetch post via X GraphQL.",
         )
 
-    async def fetch_via_syndication(
+    async def _fetch_syndication_payload(
         self,
         client: httpx.AsyncClient,
         tweet_id: str,
-        url: Optional[str] = None,
-    ) -> ThreadContext:
+    ) -> dict[str, Any]:
         token = compute_syndication_token(tweet_id)
         endpoint = f"https://cdn.syndication.twimg.com/tweet-result?id={tweet_id}&lang=en&token={token}"
         headers = {
@@ -804,6 +817,13 @@ class XThreadFetcher:
                 status_code=502,
             ) from exc
 
+        if resp.status_code == 400:
+            raise FetchError(
+                FetchErrorCode.NOT_FOUND,
+                f"Post {tweet_id} was rejected as invalid or unavailable (HTTP 400).",
+                details=resp.text[:250],
+                status_code=404,
+            )
         if resp.status_code == 404:
             raise FetchError(
                 FetchErrorCode.NOT_FOUND,
@@ -832,8 +852,47 @@ class XThreadFetcher:
                 "Invalid JSON from X syndication endpoint.",
                 details=str(exc),
             ) from exc
+        return payload
 
-        return parse_syndication_tweet(payload, tweet_id, url=url)
+    async def fetch_via_syndication(
+        self,
+        client: httpx.AsyncClient,
+        tweet_id: str,
+        url: Optional[str] = None,
+        *,
+        max_parent_hops: int = 8,
+    ) -> ThreadContext:
+        payload = await self._fetch_syndication_payload(client, tweet_id)
+        ctx = parse_syndication_tweet(payload, tweet_id, url=url)
+
+        # Syndication embeds at most 1 parent object; walk in_reply_to_status_id_str upward
+        # for multi-level reply chains while stopping cleanly if an ancestor is missing.
+        seen_ids = {ctx.focal_tweet.id, *(p.id for p in ctx.parent_chain)}
+        older_parents: list[TweetItem] = []
+        next_parent_id = (
+            ctx.parent_chain[0].in_reply_to_status_id
+            if ctx.parent_chain
+            else ctx.focal_tweet.in_reply_to_status_id
+        )
+        hops = 0
+        while next_parent_id and next_parent_id not in seen_ids and hops < max_parent_hops:
+            seen_ids.add(next_parent_id)
+            try:
+                parent_payload = await self._fetch_syndication_payload(client, next_parent_id)
+                parent_item = _parse_syndication_tweet_item(parent_payload)
+            except FetchError:
+                break
+            if not parent_item:
+                break
+            older_parents.append(parent_item)
+            next_parent_id = parent_item.in_reply_to_status_id
+            hops += 1
+
+        if older_parents:
+            older_parents.reverse()
+            ctx.parent_chain = [*older_parents, *ctx.parent_chain]
+
+        return ctx
 
     async def fetch(self, url_or_id: str, *, use_cache: bool = True) -> ThreadContext:
         """Fetch an X post/thread by URL or ID, caching successful results in SQLite."""
